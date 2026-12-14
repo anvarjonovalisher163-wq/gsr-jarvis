@@ -229,6 +229,19 @@ Lidlar sizning CRM'ingizda qoladi — Jarvis ularni faqat o'qib tahlil qiladi, o
 
 To'liq shakl, status kodlari va qoidalar: [REJA.md](REJA.md) → "Webhook shartnomasi".
 
+**CRM ulanmasdan oldin sinash.** `backend/scripts/send_crm_events.py` ishlab turgan backend'ga xuddi CRM kabi namunaviy hodisalar yuboradi (kalit tekshiruvi, xato holatlar, takroriy `event_id`, `lead.updated`, `lead.deleted`, backfill) va har birining natijasini ko'rsatadi:
+
+```bash
+cd backend
+python scripts/send_crm_events.py                       # lokal backend, 25 ta lid
+python scripts/send_crm_events.py --backfill 100        # + 100 ta eski lid /backfill orqali
+python scripts/send_crm_events.py --delay 0.5           # dashboardda jonli kuzatish
+python scripts/send_crm_events.py --url https://<domen> # VPS
+python scripts/send_crm_events.py --dry-run             # faqat JSON'ni ko'rsatadi — sherikka namuna
+```
+
+Kalitni `.env` dagi `CRM_WEBHOOK_SECRET` dan o'zi oladi. Lidlar `demo-` prefiksi bilan ketadi, shuning uchun dashboard ularni "CRM ulangan" deb hisoblamaydi.
+
 **Muhim:** ism va telefon yubormang — tahlil uchun kerak emas, mijoz bilan bog'lanish CRM'ning ishi.
 
 # Meta tokenini olish (bosqichma-bosqich)
