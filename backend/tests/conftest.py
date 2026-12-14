@@ -21,7 +21,7 @@ os.environ["OWNER_LOGIN"] = "owner"
 os.environ["OWNER_PASSWORD_HASH"] = (
     "$2b$12$UjMuAJvLW0CjaLcbQvKh/eGtEqL2fJUzX8hMlaCsc5g3lYcpCFXt6"
 )
-os.environ["JWT_SECRET"] = "pytest-secret"
+os.environ["JWT_SECRET"] = "pytest-secret-" + "x" * 32  # >=32 bytes for HS256
 os.environ["CRM_WEBHOOK_SECRET"] = "pytest-crm-secret"
 os.environ["META_ACCESS_TOKEN"] = ""
 os.environ["META_AD_ACCOUNT_ID"] = ""
