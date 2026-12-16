@@ -1,0 +1,15 @@
+[Unit]
+Description=Riko AI agent (FastAPI)
+After=network.target
+
+[Service]
+User=riko
+WorkingDirectory=/opt/riko/backend
+EnvironmentFile=/opt/riko/.env
+# ONE process only: the scheduler (reminders, videos) runs inside it
+ExecStart=/opt/riko/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --proxy-headers
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

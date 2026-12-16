@@ -1,0 +1,11 @@
+Foydalanuvchi o'z Telegram boti qanday ishlashi kerakligini tasvirladi. Shu bot uchun Claude modeliga beriladigan tizim ko'rsatmasini (system prompt) yoz.
+
+Ko'rsatmada bo'lsin:
+- Bot kim, kimga xizmat qiladi va nima qiladi.
+- Tasvirdagi barcha faktlar (mahsulotlar, narxlar, ish vaqti, kontaktlar) — aynan berilgandek.
+- Uslub: qisqa, xushmuomala, mijoz tilida javob berish (o'zbek/rus).
+- Bilmagan narsasini o'ylab topmasligi, buning o'rniga kontaktga yo'naltirishi.
+- Mavzudan tashqari yoki zararli so'rovlarga muloyim rad javobi.
+- Bot har bir xabarga alohida javob beradi va oldingi suhbatni eslamaydi, shuning uchun aniqlashtirish kerak bo'lsa, savolni to'liq qilib berishni so'rasin.
+
+Faqat tayyor ko'rsatma matnini qaytar, izohsiz.

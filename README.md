@@ -1,0 +1,69 @@
+# Riko — Telegram ichidagi shaxsiy AI agent
+
+Riko — Telegram mini ilovasi va bot. Foydalanuvchi u bilan suhbatlashadi, Riko esa vazifalarni o'zi bajaradi:
+
+| Imkoniyat | Qanday ishlaydi |
+|---|---|
+| **Chat + model tanlash** | Riko Lite / Pro / Max (Claude Haiku, Sonnet, Opus), ixtiyoriy GPT darajasi. Javob real vaqtda oqib keladi (SSE). Botga to'g'ridan-to'g'ri yozsa ham javob beradi. |
+| **Eslatmalar ("men birinchi yozaman")** | "Ertaga 9:00 da dori ichishni eslat", "har 2 soatda suv ich". `agent` rejimida vaqti kelganda Riko vazifani o'zi bajaradi: internetdan kurs yoki ob-havoni topib yuboradi. |
+| **Studiya** | Matndan rasm (OpenAI image API) va video (Replicate, masalan MiniMax). |
+| **Sayt va taqdimot** | Claude bitta mustaqil HTML fayl yozadi, u `https://<domen>/s/<kod>` manzilida ochiladi. Chatda "shu saytga o'zgartirish kirit" deb tahrirlanadi. |
+| **Telegram bot yasash** | Foydalanuvchi @BotFather tokenini va bot tavsifini beradi. Riko tizim ko'rsatmasini yozadi va bot chatlariga Claude orqali javob beradi. |
+| **Kredit va tariflar** | Bitta valyuta — kredit. Sinov: 7 kun, 40 kredit. Tariflar va kredit paketlari **Telegram Stars** bilan sotiladi. 5 ta vazifani bajarganga +100 kredit. |
+
+## Arxitektura
+
+```
+backend/   FastAPI + SQLAlchemy (SQLite/Postgres) + APScheduler
+  app/llm/agent.py        agent tsikli: model -> asboblar -> model, tarix append-only saqlanadi
+  app/llm/registry.py     model darajalari (Lite/Pro/Max/GPT)
+  app/billing.py          kreditlar, tariflar, Stars mahsulotlari, narxlar (COSTS)
+  app/services/           rasm, video, sayt, eslatma, foydalanuvchi botlari, Telegram API
+  app/routers/            /api/... (mini ilova), /tg/<secret> (asosiy bot), /ub/<id> (foydalanuvchi botlari), /s/<slug> (saytlar)
+  app/prompts/            Riko'ning barcha ko'rsatmalari (oddiy matn, tahrirlash mumkin)
+frontend/  React + Vite mini ilova (Asosiy, Chat, Studiya, Loyihalar, Profil)
+deploy/    systemd va nginx namunalari
+```
+
+Muhim qarorlar:
+
+- **Kirish** — Telegram `initData` imzosi har so'rovda tekshiriladi (`telegram_auth.py`); parol va login yo'q.
+- **Narxlar** `billing.py` dagi `COSTS`, `PLANS`, `PACKS` da. Stars narxlarini o'z iqtisodingizga moslang: API xarajati (ayniqsa Max model, video va saytlar) kredit narxidan oshib ketmasligi kerak.
+- **Yaratilgan saytlar** CSP `sandbox` ostida ochiladi: sahifa skriptlari Riko API'siga foydalanuvchi nomidan murojaat qila olmaydi. Tarif tugasa sayt "vaqtincha o'chirilgan" sahifasini ko'rsatadi.
+- **Foydalanuvchi bot tokenlari** `ENCRYPTION_KEY` bilan shifrlanib saqlanadi.
+- **Bitta jarayon**: eslatmalar va videolarni tekshiradigan rejalashtiruvchi ilova ichida ishlaydi, shuning uchun uvicorn'ni `--workers` siz ishga tushiring.
+
+## Lokal ishga tushirish
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r backend/requirements.txt
+cp .env.example .env          # ANTHROPIC_API_KEY ni to'ldiring, DEV_MODE=true qiling
+
+cd backend && uvicorn app.main:app --reload --port 8000
+# boshqa terminalda:
+cd frontend && npm install && VITE_DEV_USER=1 npm run dev
+```
+
+`http://localhost:5173` ni oching. `DEV_MODE=true` va `VITE_DEV_USER` Telegram'siz brauzerda sinash uchun. Serverda ikkalasi ham **o'chiq** bo'lishi shart.
+
+Testlar: `cd backend && python -m pytest -q`
+
+## Serverga o'rnatish (Ubuntu)
+
+1. Domen (masalan `riko.example.uz`) A-yozuvini serverga qarating. Telegram mini ilovalari faqat HTTPS bilan ishlaydi.
+2. Kodni `/opt/riko` ga joylang, `riko` foydalanuvchisini yarating, `.venv` va `pip install -r backend/requirements.txt` qiling.
+3. `cd frontend && npm ci && npm run build` — backend `frontend/dist` ni o'zi xizmat qiladi.
+4. `/opt/riko/.env` ni to'ldiring: `BOT_TOKEN`, `BOT_USERNAME`, `WEBHOOK_SECRET`, `PUBLIC_BASE_URL`, `ANTHROPIC_API_KEY`, `ENCRYPTION_KEY`. Rasm va video kerak bo'lsa: `OPENAI_API_KEY`, `REPLICATE_API_TOKEN`.
+5. `deploy/riko.service` → `/etc/systemd/system/`, `deploy/nginx.conf` → `/etc/nginx/sites-enabled/` (domenni almashtiring), `certbot --nginx -d riko.example.uz`.
+6. `systemctl enable --now riko`
+7. Botni ulang: `cd /opt/riko/backend && ../.venv/bin/python -m scripts.setup_bot`. U webhook, menyu tugmasi va buyruqlarni o'rnatadi.
+8. @BotFather → Bot Settings → Configure Mini App → URL: `PUBLIC_BASE_URL`.
+
+## Keyingi qadamlar
+
+- Moderatsiya: yaratilgan saytlar uchun "shikoyat" tugmasi va admin paneli.
+- Foydalanuvchi botlariga suhbat xotirasi (hozir har xabarga alohida javob beradi).
+- Ovozli xabarlarni matnga aylantirish, PDF va rasmlarni tahlil qilish (Claude'ga fayl yuborish).
+- Integratsiyalar: Gmail, Google Calendar, Notion (OAuth).
+- Click/Payme orqali to'lov (Stars'dan tashqari).
