@@ -1,6 +1,8 @@
+import { AlarmClock, Plus, Sparkles, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { api } from '../api'
 import { Cell, Group, Icon, Screen } from '../components/ui'
+import { Skeleton, confirmSheet, toast } from '../components/feedback'
 
 export default function Reminders({ onBack, openChat }) {
   const [items, setItems] = useState(null)
@@ -8,23 +10,23 @@ export default function Reminders({ onBack, openChat }) {
   useEffect(() => { load() }, [])
 
   const cancel = async (r) => {
-    if (!confirm(`«${r.text.slice(0, 40)}» o'chirilsinmi?`)) return
-    await api(`/api/reminders/${r.id}`, { method: 'DELETE' }).catch((e) => alert(e.message))
+    if (!(await confirmSheet({ title: `«${r.text.slice(0, 40)}» o'chirilsinmi?`, ok: "O'chirish", danger: true }))) return
+    await api(`/api/reminders/${r.id}`, { method: 'DELETE' }).then(() => toast("O'chirildi", 'success')).catch((e) => toast(e.message, 'error'))
     load()
   }
 
   return (
     <Screen title="Eslatmalar" onBack={onBack}>
-      <button className="btn primary wide" onClick={() => openChat("Eslatib qo'y: ")}>+ Yangi eslatma</button>
-      {items === null ? <div className="spinner" /> : items.length === 0 ? (
-        <p className="muted center pad">Faol eslatma yo'q. Chatda «ertaga 9:00 da eslat» deb yozing yoki Agent sahifasida ko'nikma qo'shing.</p>
+      <button className="btn primary wide" onClick={() => openChat("Eslatib qo'y: ")}><Plus size={18} /> Yangi eslatma</button>
+      {items === null ? <Skeleton rows={4} /> : items.length === 0 ? (
+        <div className="empty"><Icon as={AlarmClock} tone="gray" size={26} />Faol eslatma yo'q. Chatda «ertaga 9:00 da eslat» deb yozing yoki Agent sahifasida ko'nikma qo'shing.</div>
       ) : (
         <Group>
           {items.map((r) => (
-            <Cell key={r.id} icon={<Icon bg={r.mode === 'agent' ? '#f1ecff' : '#fff1e6'}>{r.mode === 'agent' ? '✦' : '⏰'}</Icon>}
+            <Cell key={r.id} icon={<Icon as={r.mode === 'agent' ? Sparkles : AlarmClock} tone={r.mode === 'agent' ? 'violet' : 'orange'} />}
                   title={r.text.length > 60 ? `${r.text.slice(0, 60)}…` : r.text}
                   subtitle={`${r.next_run} · ${r.repeat}${r.mode === 'agent' ? ' · Riko bajaradi' : ''}`}
-                  right={<button className="icon-btn" onClick={(e) => { e.stopPropagation(); cancel(r) }}>✕</button>} />
+                  right={<button className="icon-btn" onClick={(e) => { e.stopPropagation(); cancel(r) }} aria-label="O'chirish"><Trash2 size={18} /></button>} />
           ))}
         </Group>
       )}

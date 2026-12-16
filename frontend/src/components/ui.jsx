@@ -1,7 +1,19 @@
-// Small building blocks shared by the screens (iOS-style grouped lists).
+// Building blocks shared by the screens (iOS-style grouped lists, glass chrome).
+import { ChevronLeft, ChevronRight, Search, Settings2, Sparkles, WandSparkles } from 'lucide-react'
 
-export function Icon({ children, bg = '#eef2ff' }) {
-  return <span className="ico" style={{ background: bg }}>{children}</span>
+// Tinted icon tiles: the icon takes the tone colour on a soft wash of it.
+export const TONES = {
+  blue: '#2f6bff', green: '#16a34a', orange: '#f97316', violet: '#7c3aed', pink: '#ec4899',
+  cyan: '#0891b2', yellow: '#d97706', red: '#e11d48', gray: '#64748b', indigo: '#4f46e5',
+}
+
+export function Icon({ as: Comp, tone = 'blue', size = 20 }) {
+  const c = TONES[tone] || tone
+  return (
+    <span className="ico" style={{ color: c, background: `color-mix(in srgb, ${c} 14%, transparent)` }}>
+      <Comp size={size} strokeWidth={2.1} />
+    </span>
+  )
 }
 
 export function Group({ title, subtitle, action, children }) {
@@ -23,8 +35,9 @@ export function Group({ title, subtitle, action, children }) {
 
 export function Cell({ icon, title, subtitle, badge, value, onClick, right, chevron = true }) {
   return (
-    <div className="cell" role={onClick ? 'button' : undefined} tabIndex={onClick ? 0 : undefined} onClick={onClick}
-         onKeyDown={(e) => { if (onClick && e.key === 'Enter') onClick() }}>
+    <div className={`cell ${onClick ? 'tappable' : ''}`} role={onClick ? 'button' : undefined}
+         tabIndex={onClick ? 0 : undefined} onClick={onClick}
+         onKeyDown={(e) => { if (onClick && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onClick() } }}>
       {icon}
       <span className="cell-body">
         <span className="cell-title">{title}{badge && <span className={`badge ${badge.toLowerCase()}`}>{badge}</span>}</span>
@@ -32,16 +45,24 @@ export function Cell({ icon, title, subtitle, badge, value, onClick, right, chev
       </span>
       {value !== undefined && <span className="cell-value">{value}</span>}
       {right}
-      {chevron && !right && onClick && <span className="chev">›</span>}
+      {chevron && !right && onClick && <ChevronRight className="chev" size={20} />}
     </div>
+  )
+}
+
+export function BackButton({ onClick, dark }) {
+  return (
+    <button className={`round-btn ${dark ? 'on-dark' : ''}`} onClick={onClick} aria-label="Orqaga">
+      <ChevronLeft size={24} strokeWidth={2.4} />
+    </button>
   )
 }
 
 export function Screen({ title, onBack, children, className = '' }) {
   return (
-    <div className={`screen ${className}`}>
-      <header className="screen-head">
-        <button className="round-btn" onClick={onBack} aria-label="Orqaga">‹</button>
+    <div className={`screen enter ${className}`}>
+      <header className="screen-head glass">
+        <BackButton onClick={onBack} />
         <b>{title}</b>
         <span className="round-btn ghost" />
       </header>
@@ -50,21 +71,20 @@ export function Screen({ title, onBack, children, className = '' }) {
   )
 }
 
-export function Sheet({ onClose, children }) {
+export function Sheet({ onClose, title, children }) {
   return (
     <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet" onClick={(e) => e.stopPropagation()}>{children}</div>
+      <div className="sheet" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+        {title && <h3 className="sheet-title">{title}</h3>}
+        {children}
+      </div>
     </div>
   )
 }
 
-const TAB_ICONS = {
-  agent: <path d="M12 2.5l2.1 4.6 5-.6-2.9 4.1 2.9 4.1-5-.6L12 18.7l-2.1-4.6-5 .6 2.9-4.1-2.9-4.1 5 .6z" />,
-  explore: <><circle cx="10.5" cy="10.5" r="6" fill="none" strokeWidth="2.4" /><path d="M15 15l5 5" strokeWidth="2.6" strokeLinecap="round" /></>,
-  imagine: <><path d="M4 20L15 9" strokeWidth="2.6" strokeLinecap="round" /><path d="M16.5 3l1 2.5L20 6.5l-2.5 1-1 2.5-1-2.5L13 6.5l2.5-1z" /></>,
-  settings: <><circle cx="12" cy="12" r="3.2" fill="none" strokeWidth="2.4" /><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M5.5 18.5l2.1-2.1M16.4 7.6l2.1-2.1" strokeWidth="2.4" strokeLinecap="round" /></>,
-}
+export const TAB_ICONS = { agent: Sparkles, explore: Search, imagine: WandSparkles, settings: Settings2 }
 
-export function TabIcon({ name }) {
-  return <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="currentColor" strokeWidth="0">{TAB_ICONS[name]}</svg>
+export function TabIcon({ name, active }) {
+  const I = TAB_ICONS[name]
+  return <I size={23} strokeWidth={active ? 2.5 : 2} />
 }

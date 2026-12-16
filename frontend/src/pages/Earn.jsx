@@ -1,13 +1,15 @@
+import { Bot, Check, Clapperboard, Gift, Globe, Palette, Presentation } from 'lucide-react'
 import { useState } from 'react'
 import { api, haptic } from '../api'
-import { Screen } from '../components/ui'
+import { Icon, Screen } from '../components/ui'
+import { toast } from '../components/feedback'
 
 const INFO = {
-  site: { icon: '🌐', title: 'Sayt yasang', sub: 'Riko bir sahifali sayt yasab beradi', btn: 'Sayt yasash', draft: 'Menga bir sahifali sayt yasab ber: ' },
-  presentation: { icon: '📊', title: 'Taqdimot tayyorlang', sub: 'Istalgan mavzuda slaydlar', btn: 'Taqdimot', draft: 'Shu mavzuda taqdimot tayyorla: ' },
-  image: { icon: '🎨', title: 'Rasm yarating', sub: 'Studiyada yoki chatda', btn: 'Rasm yaratish', create: 'image' },
-  video: { icon: '🎬', title: 'Video yarating', sub: '5 soniyalik video', btn: 'Video yaratish', create: 'video' },
-  bot: { icon: '🤖', title: 'Telegram bot ulang', sub: '@BotFather tokeni bilan', btn: 'Bot yasash', screen: 'projects' },
+  site: { icon: Globe, tone: 'blue', title: 'Sayt yasang', sub: 'Riko bir sahifali sayt yasab beradi', btn: 'Sayt yasash', draft: 'Menga bir sahifali sayt yasab ber: ' },
+  presentation: { icon: Presentation, tone: 'yellow', title: 'Taqdimot tayyorlang', sub: 'Istalgan mavzuda slaydlar', btn: 'Taqdimot', draft: 'Shu mavzuda taqdimot tayyorla: ' },
+  image: { icon: Palette, tone: 'pink', title: 'Rasm yarating', sub: 'Studiyada yoki chatda', btn: 'Rasm yaratish', create: 'image' },
+  video: { icon: Clapperboard, tone: 'violet', title: 'Video yarating', sub: '5 soniyalik video', btn: 'Video yaratish', create: 'video' },
+  bot: { icon: Bot, tone: 'green', title: 'Telegram bot ulang', sub: '@BotFather tokeni bilan', btn: 'Bot yasash', screen: 'projects' },
 }
 
 export default function Earn({ me, setMe, onBack, openChat, push }) {
@@ -16,8 +18,8 @@ export default function Earn({ me, setMe, onBack, openChat, push }) {
 
   const claim = async () => {
     setBusy(true)
-    try { const r = await api('/api/quests/claim', { method: 'POST' }); setMe(r.me); haptic('heavy') }
-    catch (e) { alert(e.message) }
+    try { const r = await api('/api/quests/claim', { method: 'POST' }); setMe(r.me); haptic('heavy'); toast(`+${me.quest_reward} kredit qo'shildi`, 'success') }
+    catch (e) { toast(e.message, 'error') }
     setBusy(false)
   }
 
@@ -30,7 +32,7 @@ export default function Earn({ me, setMe, onBack, openChat, push }) {
         <span className="muted small">Riko'ning 5 ta imkoniyatini sinab ko'ring · {done}/{me.quests.length}</span>
         <div className="progress"><i style={{ width: `${(done / me.quests.length) * 100}%` }} /></div>
         <button className="btn primary wide" disabled={busy || done < me.quests.length || me.quest_reward_claimed} onClick={claim}>
-          {me.quest_reward_claimed ? 'Olingan ✓' : 'Mukofotni olish'}
+          {me.quest_reward_claimed ? <><Check size={18} /> Olingan</> : <><Gift size={18} /> Mukofotni olish</>}
         </button>
       </div>
       {me.quests.map((q) => {
@@ -38,11 +40,11 @@ export default function Earn({ me, setMe, onBack, openChat, push }) {
         return (
           <div key={q.key} className="task-card">
             <div className="row gap">
-              <span className="task-icon">{info.icon}</span>
+              <Icon as={info.icon} tone={info.tone} />
               <span className="grow"><b>{info.title}</b><span className="muted small block">{info.sub}</span></span>
             </div>
             <button className={`btn wide ${q.done ? '' : 'primary'}`} disabled={q.done} onClick={() => go(info)}>
-              {q.done ? 'Bajarildi ✓' : info.btn}
+              {q.done ? <><Check size={18} /> Bajarildi</> : info.btn}
             </button>
           </div>
         )

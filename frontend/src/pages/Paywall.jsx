@@ -1,10 +1,13 @@
+import { AlarmClock, Brain, Check, Clapperboard, Coins, Globe, Rocket, Star } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { api, haptic, payStars } from '../api'
 import Mascot from '../components/Mascot'
+import { BackButton, Icon } from '../components/ui'
+import { toast } from '../components/feedback'
 
 const FEATURES = {
-  basic: [['🧠', 'Riko Pro modeli va GPT'], ['◉', 'Har oy 300 kredit'], ['🌐', 'Saytlar va botlar 24/7 ishlaydi'], ['⏰', 'Cheksiz eslatmalar va ko\'nikmalar']],
-  pro: [['🚀', 'Eng kuchli Riko Max modeli'], ['◉', 'Har oy 1200 kredit'], ['🎬', 'Ko\'proq rasm va video'], ['🌐', 'Saytlar va botlar 24/7 ishlaydi']],
+  basic: [[Brain, 'blue', 'Riko Pro modeli va GPT'], [Coins, 'yellow', 'Har oy 300 kredit'], [Globe, 'green', 'Saytlar va botlar 24/7 ishlaydi'], [AlarmClock, 'orange', 'Cheksiz eslatmalar va ko\'nikmalar']],
+  pro: [[Rocket, 'violet', 'Eng kuchli Riko Max modeli'], [Coins, 'yellow', 'Har oy 1200 kredit'], [Clapperboard, 'pink', 'Ko\'proq rasm va video'], [Globe, 'green', 'Saytlar va botlar 24/7 ishlaydi']],
 }
 
 export default function Paywall({ me, onBack, refresh, section }) {
@@ -24,10 +27,11 @@ export default function Paywall({ me, onBack, refresh, section }) {
       const status = await payStars(link)
       if (status === 'paid') {
         haptic('heavy')
+        toast("To'lov qabul qilindi, rahmat!", 'success')
         setTimeout(refresh, 1500)
         setTimeout(refresh, 5000)
       }
-    } catch (e) { alert(e.message) }
+    } catch (e) { toast(e.message, 'error') }
     setPaying('')
   }
 
@@ -37,7 +41,7 @@ export default function Paywall({ me, onBack, refresh, section }) {
   return (
     <div className="paywall">
       <header className="screen-head on-dark">
-        <button className="round-btn" onClick={onBack}>‹</button>
+        <BackButton dark onClick={onBack} />
         <b />
         <span className="round-btn ghost" />
       </header>
@@ -56,31 +60,31 @@ export default function Paywall({ me, onBack, refresh, section }) {
         {p && (
           <div className="plan-option picked">
             <span className="small muted">{p.days} kun</span>
-            <b className="plan-price">⭐ {p.stars}</b>
-            <span className="small muted">≈ {Math.round(p.stars / p.days)} ⭐ / kun</span>
-            <span className="check">✓</span>
+            <b className="plan-price"><Star className="star" size={22} />{p.stars}</b>
+            <span className="small muted">≈ {Math.round(p.stars / p.days)} Stars / kun</span>
+            <span className="check"><Check size={15} strokeWidth={3} /></span>
           </div>
         )}
 
         <h4 className="pw-sub">Nimalar ochiladi:</h4>
         <ul className="features">
-          {(FEATURES[plan] || []).map(([i, t]) => <li key={t}><span>{i}</span>{t}</li>)}
+          {(FEATURES[plan] || []).map(([I, tone, t]) => <li key={t}><Icon as={I} tone={tone} />{t}</li>)}
         </ul>
 
         <button className="btn violet wide big" disabled={!p || !!paying} onClick={() => buy(plan)}>
-          {paying === plan ? '…' : current ? `Uzaytirish · ⭐ ${p?.stars}` : `Ulash · ⭐ ${p?.stars ?? ''} / oy`}
+          {paying === plan ? 'Kutilmoqda…' : <><Star size={18} fill="currentColor" />{current ? `Uzaytirish · ${p?.stars}` : `Ulash · ${p?.stars ?? ''} / oy`}</>}
         </button>
         <p className="muted small center">Telegram Stars orqali. Avtomatik yechib olinmaydi.</p>
       </div>
 
       <div className="pw-card" id="packs">
         <h3>Kredit paketlari</h3>
-        <p className="muted small">Rasm, video va saytlar uchun. Muddati tugamaydi. Hozir: ◉ {me.credits}</p>
+        <p className="muted small">Rasm, video va saytlar uchun. Muddati tugamaydi. Hozir: {me.credits} kredit</p>
         <div className="packs">
           {catalog?.packs.map((x) => (
             <button key={x.key} className="pack" disabled={!!paying} onClick={() => buy(x.key)}>
-              <b>◉ {x.credits.toLocaleString('uz')}</b>
-              <span className="pack-price">{paying === x.key ? '…' : `⭐ ${x.stars}`}</span>
+              <b><Coins className="coin" size={18} />{x.credits.toLocaleString('uz')}</b>
+              <span className="pack-price">{paying === x.key ? '…' : <><Star className="star" size={14} />{x.stars}</>}</span>
             </button>
           ))}
         </div>

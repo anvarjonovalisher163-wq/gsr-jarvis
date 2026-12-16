@@ -1,3 +1,4 @@
+import { AlertCircle, Clapperboard, Coins, Image as ImageIcon, Play } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { api, openLink } from '../api'
 import { Cell, Icon } from '../components/ui'
@@ -7,8 +8,8 @@ export function TemplateCard({ t, onClick, tall }) {
   return (
     <button className={`tpl ${tall ? 'tall' : ''}`} onClick={onClick}
             style={{ background: `linear-gradient(160deg, ${t.grad[0]}, ${t.grad[1]})` }}>
-      <span className="tpl-emoji">{t.emoji}</span>
-      {t.kind === 'video' && <span className="tpl-kind">▶</span>}
+      <span className="tpl-emoji"><t.emoji size={44} strokeWidth={1.6} /></span>
+      {t.kind === 'video' && <span className="tpl-kind"><Play size={11} fill="currentColor" /></span>}
       <span className="tpl-title">{t.title}</span>
     </button>
   )
@@ -29,14 +30,14 @@ export default function Imagine({ me, push }) {
       <div className="balance-card">
         <div>
           <span className="muted small">Kreditlarim</span>
-          <b className="balance">◉ {me.credits}</b>
+          <b className="balance"><Coins className="coin" size={22} />{me.credits}</b>
         </div>
         <button className="btn primary small" onClick={() => push('paywall', { section: 'packs' })}>To'ldirish</button>
       </div>
 
       <div className="cell-list">
-        <Cell icon={<Icon bg="#e8f1ff">🖼️</Icon>} title="Rasm yaratish" onClick={() => push('create', { kind: 'image' })} />
-        <Cell icon={<Icon bg="#f1ecff">🎬</Icon>} title="Video yaratish" onClick={() => push('create', { kind: 'video' })} />
+        <Cell icon={<Icon as={ImageIcon} tone="blue" />} title="Rasm yaratish" subtitle="Matndan surat, bir necha soniyada" onClick={() => push('create', { kind: 'image' })} />
+        <Cell icon={<Icon as={Clapperboard} tone="violet" />} title="Video yaratish" subtitle="5 soniyalik klip" onClick={() => push('create', { kind: 'video' })} />
       </div>
 
       <div className="group-head"><h3>Shablonlar</h3></div>
@@ -56,7 +57,7 @@ export default function Imagine({ me, push }) {
                 {g.status === 'done' && g.kind === 'image' && <img src={g.url} alt={g.prompt} loading="lazy" />}
                 {g.status === 'done' && g.kind === 'video' && <video src={g.url} muted playsInline loop autoPlay />}
                 {g.status === 'pending' && <div className="tile-wait"><div className="spinner" /><span className="small">Tayyorlanmoqda</span></div>}
-                {g.status === 'failed' && <div className="tile-wait"><span className="small">⚠ Yaratilmadi</span></div>}
+                {g.status === 'failed' && <div className="tile-wait"><AlertCircle size={20} /><span className="small">Yaratilmadi</span></div>}
               </div>
             ))}
           </div>

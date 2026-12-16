@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
-import { api, tg } from './api'
+import { api, haptic, tg } from './api'
 import { TabIcon } from './components/ui'
+import { ConfirmHost, Toaster } from './components/feedback'
+import { currentTheme, onThemeChange } from './theme'
 import ModelSheet from './components/ModelSheet'
 import Agent from './pages/Agent'
 import Explore from './pages/Explore'
@@ -27,6 +29,8 @@ export default function App() {
   const [tab, setTab] = useState('agent')
   const [stack, setStack] = useState([])          // overlay screens: [{ name, ...props }]
   const [modelSheet, setModelSheet] = useState(false)
+  const [theme, setTheme] = useState(currentTheme())
+  useEffect(() => onThemeChange(setTheme), [])
 
   const refresh = useCallback(async () => {
     try { setMe(await api('/api/me')) } catch (e) { setError(e.message) }
@@ -48,11 +52,14 @@ export default function App() {
   // header colour follows the screen (blue hero on the Agent tab)
   useEffect(() => {
     try {
-      const color = !top && tab === 'agent' ? '#3d6bff' : top?.name === 'paywall' ? '#7a3cff' : '#f2f3f7'
+      const bg = theme === 'dark' ? '#0b0c10' : '#f2f3f7'
+      const hero = theme === 'dark' ? '#2a46b8' : '#4a74ff'
+      const color = !top && tab === 'agent' ? hero : top?.name === 'paywall' ? '#6f34f0' : bg
       tg?.setHeaderColor?.(color)
-      tg?.setBackgroundColor?.('#f2f3f7')
+      tg?.setBackgroundColor?.(bg)
+      tg?.setBottomBarColor?.(bg)
     } catch { /* older clients */ }
-  }, [tab, top])
+  }, [tab, top, theme])
 
   if (error) {
     return (
@@ -89,14 +96,17 @@ export default function App() {
   return (
     <>
       <div className="app" style={{ display: overlay ? 'none' : undefined }}>
-        {tab === 'agent' && <Agent {...nav} />}
-        {tab === 'explore' && <Explore {...nav} />}
-        {tab === 'imagine' && <Imagine {...nav} />}
-        {tab === 'settings' && <Settings {...nav} />}
-        <nav className="tabbar">
+        <div key={tab} className="tab-page">
+          {tab === 'agent' && <Agent {...nav} />}
+          {tab === 'explore' && <Explore {...nav} />}
+          {tab === 'imagine' && <Imagine {...nav} />}
+          {tab === 'settings' && <Settings {...nav} />}
+        </div>
+        <nav className="tabbar glass" aria-label="Bo'limlar">
           {TABS.map((t) => (
-            <button key={t.key} className={tab === t.key ? 'active' : ''} onClick={() => { setTab(t.key); window.scrollTo(0, 0) }}>
-              <TabIcon name={t.key} />
+            <button key={t.key} className={tab === t.key ? 'active' : ''} aria-current={tab === t.key ? 'page' : undefined}
+                    onClick={() => { if (tab !== t.key) haptic('light'); setTab(t.key); window.scrollTo(0, 0) }}>
+              <TabIcon name={t.key} active={tab === t.key} />
               <span>{t.label}</span>
             </button>
           ))}
@@ -104,6 +114,8 @@ export default function App() {
       </div>
       {overlay}
       {modelSheet && <ModelSheet {...nav} onClose={() => setModelSheet(false)} />}
+      <ConfirmHost />
+      <Toaster />
     </>
   )
 }

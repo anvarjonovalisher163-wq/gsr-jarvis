@@ -1,6 +1,8 @@
+import { Clapperboard, Coins, Image as ImageIcon, RectangleHorizontal, RectangleVertical, Sparkles, Square, WandSparkles } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { api, haptic, openLink } from '../api'
 import { Cell, Icon, Screen } from '../components/ui'
+import { toast } from '../components/feedback'
 import { TEMPLATES } from '../templates'
 
 const ASPECTS = [['square', '1:1'], ['portrait', '2:3'], ['landscape', '3:2']]
@@ -33,7 +35,7 @@ export default function CreateMedia({ me, onBack, refresh, kind: initialKind = '
       setResult(g)
       haptic('heavy')
       refresh()
-    } catch (e) { alert(e.status === 402 ? `${e.message} Profilda kredit to'ldiring.` : e.message) }
+    } catch (e) { toast(e.status === 402 ? `${e.message} Kredit to'ldiring.` : e.message, 'error') }
     setBusy(false)
   }
 
@@ -41,10 +43,10 @@ export default function CreateMedia({ me, onBack, refresh, kind: initialKind = '
     <Screen title={kind === 'image' ? 'Rasm' : 'Video'} onBack={onBack}>
       <div className="row between">
         <div className="seg">
-          <button className={kind === 'image' ? 'on' : ''} onClick={() => { setKind('image'); setResult(null) }}>🖼 Rasm</button>
-          <button className={kind === 'video' ? 'on' : ''} onClick={() => { setKind('video'); setResult(null) }}>🎬 Video</button>
+          <button className={kind === 'image' ? 'on' : ''} onClick={() => { setKind('image'); setResult(null) }}><ImageIcon size={16} /> Rasm</button>
+          <button className={kind === 'video' ? 'on' : ''} onClick={() => { setKind('video'); setResult(null) }}><Clapperboard size={16} /> Video</button>
         </div>
-        <span className="mini-balance"><span className="muted small">balans</span><b>◉ {me.credits}</b></span>
+        <span className="mini-balance"><span className="muted small">balans</span><b><Coins className="coin" size={15} />{me.credits}</b></span>
       </div>
 
       {result ? (
@@ -69,7 +71,7 @@ export default function CreateMedia({ me, onBack, refresh, kind: initialKind = '
                 {list.map((t) => (
                   <button key={t.key} className={`tpl small ${tpl === t.key ? 'picked' : ''}`} onClick={() => setTpl(t.key)}
                           style={{ background: `linear-gradient(160deg, ${t.grad[0]}, ${t.grad[1]})` }}>
-                    <span className="tpl-emoji">{t.emoji}</span><span className="tpl-title">{t.title}</span>
+                    <span className="tpl-emoji"><t.emoji size={34} strokeWidth={1.6} /></span><span className="tpl-title">{t.title}</span>
                   </button>
                 ))}
               </div>
@@ -82,17 +84,17 @@ export default function CreateMedia({ me, onBack, refresh, kind: initialKind = '
 
           <h3 className="section-label">Tafsilotlar</h3>
           <div className="cell-list">
-            <Cell icon={<Icon bg="#f0f1f5">✦</Icon>} title={kind === 'image' ? 'Tez va sifatli rasm' : "Qisqa video · 5 soniya"}
+            <Cell icon={<Icon as={Sparkles} tone="violet" />} title={kind === 'image' ? 'Tez va sifatli rasm' : "Qisqa video · 5 soniya"}
                   subtitle="Model" chevron={false} />
             {kind === 'image' && (
-              <Cell icon={<Icon bg="#f0f1f5">▢</Icon>} subtitle="Tomonlar nisbati"
+              <Cell icon={<Icon as={aspect === 'square' ? Square : aspect === 'portrait' ? RectangleVertical : RectangleHorizontal} tone="blue" />} subtitle="Tomonlar nisbati"
                     title={ASPECTS.find((a) => a[0] === aspect)[1]}
                     onClick={() => setAspect(ASPECTS[(ASPECTS.findIndex((a) => a[0] === aspect) + 1) % ASPECTS.length][0])} />
             )}
           </div>
 
           <button className="btn primary wide big sticky-cta" disabled={!ready || busy} onClick={create}>
-            {busy ? 'Yaratilmoqda…' : ready ? `Yaratish · ◉ ${cost ?? ''}` : mode === 'template' ? 'Shablon tanlang' : 'Prompt yozing'}
+            {busy ? 'Yaratilmoqda…' : ready ? <><WandSparkles size={19} /> Yaratish · {cost ?? ''} kredit</> : mode === 'template' ? 'Shablon tanlang' : 'Prompt yozing'}
           </button>
         </>
       )}

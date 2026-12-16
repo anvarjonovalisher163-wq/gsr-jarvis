@@ -1,8 +1,10 @@
+import { Bot, Folder, Globe, Pencil, Presentation, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { api, haptic, openLink } from '../api'
 import { Cell, Group, Icon, Screen } from '../components/ui'
+import { Skeleton, confirmSheet, toast } from '../components/feedback'
 
-const KIND = { site: ['🌐', '#e8f1ff', 'Sayt'], presentation: ['📊', '#fff6e0', 'Taqdimot'], bot: ['🤖', '#e9f9ef', 'Bot'] }
+const KIND = { site: [Globe, 'blue', 'Sayt'], presentation: [Presentation, 'yellow', 'Taqdimot'], bot: [Bot, 'green', 'Bot'] }
 
 function BotForm({ onDone, onCancel }) {
   const [token, setToken] = useState('')
@@ -13,7 +15,7 @@ function BotForm({ onDone, onCancel }) {
     e.preventDefault()
     setBusy(true)
     try { onDone(await api('/api/projects/bot', { method: 'POST', body: { token: token.trim(), description } })) }
-    catch (err) { alert(err.message) }
+    catch (err) { toast(err.message, 'error') }
     setBusy(false)
   }
 
@@ -47,8 +49,8 @@ export default function Projects({ onBack, refresh, openChat }) {
   useEffect(() => { load() }, [])
 
   const remove = async (p) => {
-    if (!confirm(`«${p.title}» o'chirilsinmi?`)) return
-    await api(`/api/projects/${p.id}`, { method: 'DELETE' }).catch((e) => alert(e.message))
+    if (!(await confirmSheet({ title: `«${p.title}» o'chirilsinmi?`, text: "Sayt yoki bot darhol to'xtaydi.", ok: "O'chirish", danger: true }))) return
+    await api(`/api/projects/${p.id}`, { method: 'DELETE' }).then(() => toast("O'chirildi", 'success')).catch((e) => toast(e.message, 'error'))
     load()
   }
 
@@ -60,25 +62,25 @@ export default function Projects({ onBack, refresh, openChat }) {
                  onDone={() => { setBotForm(false); haptic('heavy'); load(); refresh() }} />
       ) : (
         <div className="new-grid">
-          <button className="new-card" onClick={() => openChat('Menga bir sahifali sayt yasab ber: ')}><span>🌐</span>Sayt</button>
-          <button className="new-card" onClick={() => openChat('Shu mavzuda taqdimot tayyorla: ')}><span>📊</span>Taqdimot</button>
-          <button className="new-card" onClick={() => setBotForm(true)}><span>🤖</span>Bot</button>
+          <button className="new-card" onClick={() => openChat('Menga bir sahifali sayt yasab ber: ')}><Icon as={Globe} tone="blue" />Sayt</button>
+          <button className="new-card" onClick={() => openChat('Shu mavzuda taqdimot tayyorla: ')}><Icon as={Presentation} tone="yellow" />Taqdimot</button>
+          <button className="new-card" onClick={() => setBotForm(true)}><Icon as={Bot} tone="green" />Bot</button>
         </div>
       )}
-      {items === null ? <div className="spinner" /> : items.length === 0 ? (
-        <p className="muted center pad">Hali loyiha yo'q.</p>
+      {items === null ? <Skeleton rows={3} /> : items.length === 0 ? (
+        <div className="empty"><Icon as={Folder} tone="gray" size={26} />Hali loyiha yo'q. Yuqoridan birini tanlang.</div>
       ) : (
         <Group>
           {items.map((p) => {
-            const [icon, bg, label] = KIND[p.kind]
+            const [icon, tone, label] = KIND[p.kind]
             return (
-              <Cell key={p.id} icon={<Icon bg={bg}>{icon}</Icon>} title={p.title}
+              <Cell key={p.id} icon={<Icon as={icon} tone={tone} />} title={p.title}
                     subtitle={`${label} · ${p.kind === 'bot' ? `@${p.bot_username}` : p.url.replace(/^https?:\/\//, '')}`}
                     onClick={() => openLink(p.url)}
                     right={(
                       <span className="row">
-                        {p.kind !== 'bot' && <button className="icon-btn" onClick={(e) => { e.stopPropagation(); openChat(`#${p.id} raqamli «${p.title}» loyihasiga o'zgartirish: `) }}>✎</button>}
-                        <button className="icon-btn" onClick={(e) => { e.stopPropagation(); remove(p) }}>✕</button>
+                        {p.kind !== 'bot' && <button className="icon-btn" onClick={(e) => { e.stopPropagation(); openChat(`#${p.id} raqamli «${p.title}» loyihasiga o'zgartirish: `) }} aria-label="Tahrirlash"><Pencil size={18} /></button>}
+                        <button className="icon-btn" onClick={(e) => { e.stopPropagation(); remove(p) }} aria-label="O'chirish"><Trash2 size={18} /></button>
                       </span>
                     )} />
             )
