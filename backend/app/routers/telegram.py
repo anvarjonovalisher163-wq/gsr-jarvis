@@ -58,6 +58,7 @@ async def webhook(secret: str, request: Request, background: BackgroundTasks,
         finally:
             db.close()
         if user:
+            await tg.send_sticker(user.tg_id, "trophy")
             await tg.send_message(user.tg_id, f"✅ To'lov qabul qilindi. {text}")
         return {"ok": True}
 
@@ -74,6 +75,8 @@ async def handle_text(msg: dict) -> None:
     try:
         user = get_or_create_user(db, tg_user)
         if text.startswith("/start") or text.startswith("/app"):
+            if text.startswith("/start"):
+                await tg.send_sticker(chat_id, "hello")
             await tg.send_message(chat_id, WELCOME.format(name=user.first_name or "do'stim"),
                                   reply_markup=open_app_markup())
             return

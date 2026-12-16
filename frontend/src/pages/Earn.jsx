@@ -2,6 +2,7 @@ import { Bot, Check, Clapperboard, Gift, Globe, Palette, Presentation } from 'lu
 import { useState } from 'react'
 import { api, haptic } from '../api'
 import { Icon, Screen } from '../components/ui'
+import Mascot from '../components/Mascot'
 import { toast } from '../components/feedback'
 
 const INFO = {
@@ -28,6 +29,7 @@ export default function Earn({ me, setMe, onBack, openChat, push }) {
   return (
     <Screen title="Kredit ishlash" onBack={onBack}>
       <div className="earn-head">
+        <Mascot mood={me.quest_reward_claimed ? 'clapping' : 'celebration'} size={96} className="earn-mascot" />
         <b>+{me.quest_reward} kredit</b>
         <span className="muted small">Riko'ning 5 ta imkoniyatini sinab ko'ring · {done}/{me.quests.length}</span>
         <div className="progress"><i style={{ width: `${(done / me.quests.length) * 100}%` }} /></div>

@@ -1,8 +1,9 @@
-import { Bot, Folder, Globe, Pencil, Presentation, Trash2 } from 'lucide-react'
+import { Bot, Globe, Pencil, Presentation, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { api, haptic, openLink } from '../api'
 import { Cell, Group, Icon, Screen } from '../components/ui'
 import { Skeleton, confirmSheet, toast } from '../components/feedback'
+import Mascot from '../components/Mascot'
 
 const KIND = { site: [Globe, 'blue', 'Sayt'], presentation: [Presentation, 'yellow', 'Taqdimot'], bot: [Bot, 'green', 'Bot'] }
 
@@ -68,7 +69,7 @@ export default function Projects({ onBack, refresh, openChat }) {
         </div>
       )}
       {items === null ? <Skeleton rows={3} /> : items.length === 0 ? (
-        <div className="empty"><Icon as={Folder} tone="gray" size={26} />Hali loyiha yo'q. Yuqoridan birini tanlang.</div>
+        <div className="empty"><Mascot mood="notes" size={110} />Hali loyiha yo'q. Yuqoridan birini tanlang.</div>
       ) : (
         <Group>
           {items.map((p) => {

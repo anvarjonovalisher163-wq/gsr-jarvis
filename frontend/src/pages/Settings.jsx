@@ -34,7 +34,7 @@ export default function Settings({ me, setMe, push, openPro, openModels }) {
             <span className="small">Kuchli modellar, ko'proq kredit, saytlar va botlar 24/7</span>
             <span className="promo-btn">Pro'ni ulash</span>
           </span>
-          <Mascot size={86} />
+          <Mascot mood="cool_like" size={96} />
         </button>
       )}
 

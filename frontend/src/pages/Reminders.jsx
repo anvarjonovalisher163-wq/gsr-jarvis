@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { api } from '../api'
 import { Cell, Group, Icon, Screen } from '../components/ui'
 import { Skeleton, confirmSheet, toast } from '../components/feedback'
+import Mascot from '../components/Mascot'
 
 export default function Reminders({ onBack, openChat }) {
   const [items, setItems] = useState(null)
@@ -19,7 +20,7 @@ export default function Reminders({ onBack, openChat }) {
     <Screen title="Eslatmalar" onBack={onBack}>
       <button className="btn primary wide" onClick={() => openChat("Eslatib qo'y: ")}><Plus size={18} /> Yangi eslatma</button>
       {items === null ? <Skeleton rows={4} /> : items.length === 0 ? (
-        <div className="empty"><Icon as={AlarmClock} tone="gray" size={26} />Faol eslatma yo'q. Chatda «ertaga 9:00 da eslat» deb yozing yoki Agent sahifasida ko'nikma qo'shing.</div>
+        <div className="empty"><Mascot mood="relax" size={110} />Faol eslatma yo'q. Chatda «ertaga 9:00 da eslat» deb yozing yoki Agent sahifasida ko'nikma qo'shing.</div>
       ) : (
         <Group>
           {items.map((r) => (

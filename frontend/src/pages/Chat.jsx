@@ -117,7 +117,7 @@ export default function Chat({ me, dialogId: initialId, draft, onBack, refresh, 
            onScroll={(e) => { const el = e.currentTarget; setAtBottom(el.scrollHeight - el.scrollTop - el.clientHeight < 80) }}>
         {messages.length === 0 && (
           <div className="chat-empty">
-            <Mascot size={88} className="float" />
+            <Mascot mood="idea" size={120} className="float" />
             <p className="muted center">Vazifangizni yozing yoki tanlang:</p>
             <div className="chips">
               {SUGGESTIONS.map((s) => (

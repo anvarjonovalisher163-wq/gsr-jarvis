@@ -4,6 +4,7 @@ import { TabIcon } from './components/ui'
 import { ConfirmHost, Toaster } from './components/feedback'
 import { currentTheme, onThemeChange } from './theme'
 import ModelSheet from './components/ModelSheet'
+import Mascot from './components/Mascot'
 import Agent from './pages/Agent'
 import Explore from './pages/Explore'
 import Imagine from './pages/Imagine'
@@ -64,13 +65,14 @@ export default function App() {
   if (error) {
     return (
       <div className="center-screen">
-        <h2>Riko</h2>
+        <Mascot mood="facepalm" size={130} className="center-mascot" />
+        <h2>Nimadir xato ketdi</h2>
         <p className="muted">{error}</p>
         <p className="muted small">Ilovani Telegram ichida, bot menyusidan oching.</p>
       </div>
     )
   }
-  if (!me) return <div className="center-screen"><div className="spinner" /></div>
+  if (!me) return <div className="center-screen"><Mascot mood="coding" size={120} className="float center-mascot" /></div>
 
   const nav = {
     me, setMe, refresh, push, pop,

@@ -4,6 +4,7 @@ import { api, haptic, openLink } from '../api'
 import { Cell, Icon, Screen } from '../components/ui'
 import { toast } from '../components/feedback'
 import { TEMPLATES } from '../templates'
+import Mascot from '../components/Mascot'
 
 const ASPECTS = [['square', '1:1'], ['portrait', '2:3'], ['landscape', '3:2']]
 
@@ -53,7 +54,7 @@ export default function CreateMedia({ me, onBack, refresh, kind: initialKind = '
         <div className="result">
           {result.status === 'done' && <img src={result.url} alt="" onClick={() => openLink(result.url)} />}
           {result.status === 'pending' && (
-            <div className="result-wait"><div className="spinner" />
+            <div className="result-wait"><Mascot mood="coding_focus" size={110} className="float" />
               <p>Video tayyorlanmoqda (1-5 daqiqa).<br />Tayyor bo'lgach Studiyada chiqadi va Telegramga yuboraman.</p></div>
           )}
           <button className="btn wide" onClick={() => setResult(null)}>Yana yaratish</button>

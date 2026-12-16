@@ -46,7 +46,7 @@ export default function Paywall({ me, onBack, refresh, section }) {
         <span className="round-btn ghost" />
       </header>
       <div className="pw-hero">
-        <Mascot size={92} className="float" />
+        <Mascot mood="trophy" size={124} className="float" />
         <h1>Har qanday vazifani bajaraman</h1>
       </div>
 

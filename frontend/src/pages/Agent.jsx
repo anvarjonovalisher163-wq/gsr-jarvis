@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AlarmClock, ArrowUp, Check, ChevronDown, Globe, MessageCircle, Plus, Send, Zap } from 'lucide-react'
 import { api, haptic } from '../api'
-import Mascot from '../components/Mascot'
+import Mascot, { timeMood } from '../components/Mascot'
 import { Cell, Group, Icon } from '../components/ui'
 import { Skeleton, toast } from '../components/feedback'
 import { SKILLS, skillBody } from '../skills'
@@ -49,7 +49,7 @@ export default function Agent({ me, openChat, openPro, openModels, push }) {
           {me.plan !== 'pro' && <button className="pill-btn pro" onClick={openPro}><Zap size={15} fill="currentColor" /> Pro olish</button>}
         </div>
         <div className="hero-center">
-          <Mascot size={104} className="float" />
+          <Mascot mood={timeMood()} size={128} className="float" />
           <h1>{greeting()}{me.first_name ? `, ${me.first_name}` : ''}!</h1>
           <p>Bugun nima qilamiz?</p>
         </div>

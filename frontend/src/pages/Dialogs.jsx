@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { api } from '../api'
 import { Cell, Group, Icon, Screen } from '../components/ui'
 import { Skeleton, confirmSheet, toast } from '../components/feedback'
+import Mascot from '../components/Mascot'
 
 const MONTHS = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek']
 function when(iso) {
@@ -26,7 +27,7 @@ export default function Dialogs({ onBack, openChat }) {
   return (
     <Screen title="Suhbatlar" onBack={onBack}>
       <button className="btn primary wide" onClick={() => openChat('')}><Plus size={18} /> Yangi suhbat</button>
-      {items === null ? <Skeleton rows={4} /> : items.length === 0 ? <div className="empty"><Icon as={MessageCircle} tone="gray" size={26} />Hali suhbat yo'q.</div> : (
+      {items === null ? <Skeleton rows={4} /> : items.length === 0 ? <div className="empty"><Mascot mood="hello" size={110} />Hali suhbat yo'q.</div> : (
         <Group>
           {items.map((d) => (
             <Cell key={d.id} icon={<Icon as={d.source === 'telegram' ? Send : MessageCircle} tone="gray" />} title={d.title}

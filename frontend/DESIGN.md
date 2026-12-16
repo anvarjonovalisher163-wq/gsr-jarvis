@@ -5,7 +5,23 @@ Riko mini ilovasi uchun yagona qoidalar. Yangi ekran yoki komponent qo'shishdan 
 ## Uslub
 - iOS uslubidagi guruhlangan ro'yxatlar, yumaloq kartalar, yumshoq soyalar.
 - Agent ekranida ko'k gradient "hero" va maskot; Pro sahifalarida binafsha.
-- Riko'ning o'z maskoti (`public/mascot.*`, `components/Mascot.jsx`). Boshqa brendlarning logotipi yoki personaji ishlatilmaydi.
+- Riko'ning o'z personaji: 32 ta stiker, `public/riko/<holat>.webp` (512×512, shaffof). `<Mascot mood="idea" />` bilan chiqariladi.
+  Boshqa brendlarning logotipi yoki personaji ishlatilmaydi.
+
+## Qaysi ekranda qaysi holat
+| Joy | Holat |
+|---|---|
+| Agent salomlashuvi | vaqtga qarab: `coffee` (tong), `hello` (kun), `hot_drink` (kech), `sleep` (tun) |
+| Yuklanish / xato | `coding` / `facepalm` |
+| Bo'sh chat | `idea` |
+| Pro sahifa, to'lov (botda ham) | `trophy` |
+| Sozlamalardagi Pro banner | `cool_like` |
+| Kredit ishlash | `celebration`, olingandan keyin `clapping` |
+| Video tayyorlanmoqda | `coding_focus` |
+| Bo'sh holatlar | loyihalar `notes`, eslatmalar `relax`, suhbatlar `hello` |
+| Botda /start | `hello` |
+
+Yangi holat kerak bo'lsa, avval mavjud 32 tadan mosini qidiring.
 
 ## Ranglar (`src/styles.css`, `:root` va `[data-theme="dark"]`)
 | Token | Vazifasi |
