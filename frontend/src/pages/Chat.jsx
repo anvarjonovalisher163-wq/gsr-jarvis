@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { api, haptic, openLink, streamChat } from '../api'
 import RichText from '../components/RichText'
+import Mascot from '../components/Mascot'
 
 function Attachment({ a }) {
   if (a.kind === 'image') return <img className="att-img" src={a.url} alt="" onClick={() => openLink(a.url)} />
@@ -12,7 +13,7 @@ function Attachment({ a }) {
   )
 }
 
-export default function Chat({ me, dialogId: initialId, draft, onClose, refreshMe }) {
+export default function Chat({ me, dialogId: initialId, draft, onBack, refresh, openModels }) {
   const [dialogId, setDialogId] = useState(initialId)
   const [title, setTitle] = useState('Yangi suhbat')
   const [messages, setMessages] = useState([])
@@ -60,12 +61,12 @@ export default function Chat({ me, dialogId: initialId, draft, onClose, refreshM
     setStatus('')
     setBusy(false)
     if (title === 'Yangi suhbat') setTitle(body.slice(0, 60))
-    refreshMe()
+    refresh()
   }
 
   // a draft coming from the home screen is sent right away
   useEffect(() => {
-    if (draft && !initialId && !sentDraft.current && !draft.endsWith(': ')) {
+    if (draft && !initialId && !sentDraft.current && !draft.endsWith(' ')) {
       sentDraft.current = true
       send(draft)
     }
@@ -74,15 +75,21 @@ export default function Chat({ me, dialogId: initialId, draft, onClose, refreshM
   return (
     <div className="chat">
       <header className="chat-head">
-        <button className="icon-btn" onClick={onClose}>‹</button>
-        <div className="grow">
+        <button className="round-btn" onClick={onBack}>‹</button>
+        <div className="grow center">
           <b className="ellipsis">{title}</b>
-          <span className="muted small block">{me.models.find((m) => m.key === me.model_key)?.label} · {me.credits} kredit</span>
+          <button className="model-link" onClick={openModels}>
+            {me.models.find((m) => m.key === me.model_key)?.label} ⌄ · ◉ {me.credits}
+          </button>
         </div>
+        <span className="round-btn ghost" />
       </header>
       <div className="messages">
         {messages.length === 0 && (
-          <p className="muted center pad">Vazifangizni yozing: eslatma, rasm, sayt, taqdimot yoki istalgan savol.</p>
+          <div className="chat-empty">
+            <Mascot size={88} className="float" />
+            <p className="muted center">Vazifangizni yozing: eslatma, rasm, sayt, taqdimot yoki istalgan savol.</p>
+          </div>
         )}
         {messages.map((m) => (
           <div key={m.id} className={`bubble ${m.role}`}>

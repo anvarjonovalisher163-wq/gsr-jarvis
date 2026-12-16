@@ -1,38 +1,58 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, tg } from './api'
-import Home from './pages/Home'
+import { TabIcon } from './components/ui'
+import ModelSheet from './components/ModelSheet'
+import Agent from './pages/Agent'
+import Explore from './pages/Explore'
+import Imagine from './pages/Imagine'
+import Settings from './pages/Settings'
 import Chat from './pages/Chat'
-import Studio from './pages/Studio'
+import CreateMedia from './pages/CreateMedia'
+import Paywall from './pages/Paywall'
 import Projects from './pages/Projects'
-import Profile from './pages/Profile'
+import Reminders from './pages/Reminders'
+import Earn from './pages/Earn'
+import Dialogs from './pages/Dialogs'
 
 const TABS = [
-  { key: 'home', label: 'Asosiy', icon: '⌂' },
-  { key: 'studio', label: 'Studiya', icon: '▶' },
-  { key: 'projects', label: 'Loyihalar', icon: '◧' },
-  { key: 'profile', label: 'Profil', icon: '◉' },
+  { key: 'agent', label: 'Agent' },
+  { key: 'explore', label: 'Imkoniyatlar' },
+  { key: 'imagine', label: 'Studiya' },
+  { key: 'settings', label: 'Sozlamalar' },
 ]
 
 export default function App() {
   const [me, setMe] = useState(null)
   const [error, setError] = useState('')
-  const [tab, setTab] = useState('home')
-  const [chat, setChat] = useState(null) // { dialogId, draft }
+  const [tab, setTab] = useState('agent')
+  const [stack, setStack] = useState([])          // overlay screens: [{ name, ...props }]
+  const [modelSheet, setModelSheet] = useState(false)
 
   const refresh = useCallback(async () => {
     try { setMe(await api('/api/me')) } catch (e) { setError(e.message) }
   }, [])
-
   useEffect(() => { refresh() }, [refresh])
 
-  // Telegram back button closes the chat view
+  const push = (name, props = {}) => setStack((s) => [...s, { name, ...props }])
+  const pop = () => { setStack((s) => s.slice(0, -1)); refresh() }
+  const top = stack[stack.length - 1]
+
+  // Telegram back button pops overlay screens
   useEffect(() => {
     const back = tg?.BackButton
     if (!back) return
-    const close = () => setChat(null)
-    if (chat) { back.show(); back.onClick(close) } else back.hide()
-    return () => back.offClick(close)
-  }, [chat])
+    if (top) { back.show(); back.onClick(pop) } else back.hide()
+    return () => back.offClick(pop)
+  })
+
+  // header colour follows the screen (blue hero on the Agent tab)
+  useEffect(() => {
+    try {
+      const color = !top && tab === 'agent' ? '#3d6bff' : top?.name === 'paywall' ? '#7a3cff' : '#f2f3f7'
+      tg?.setHeaderColor?.(color)
+      tg?.setBackgroundColor?.('#f2f3f7')
+    } catch { /* older clients */ }
+  }, [tab, top])
 
   if (error) {
     return (
@@ -45,29 +65,45 @@ export default function App() {
   }
   if (!me) return <div className="center-screen"><div className="spinner" /></div>
 
-  const openChat = (dialogId = null, draft = '') => setChat({ dialogId, draft })
+  const nav = {
+    me, setMe, refresh, push, pop,
+    openChat: (draft = '', dialogId = null) => push('chat', { draft, dialogId }),
+    openPro: () => push('paywall'),
+    openModels: () => setModelSheet(true),
+  }
 
-  if (chat) {
-    return <Chat me={me} dialogId={chat.dialogId} draft={chat.draft} onMe={setMe} refreshMe={refresh}
-                 onClose={() => { setChat(null); refresh() }} />
+  let overlay = null
+  if (top) {
+    const props = { ...nav, ...top, onBack: pop }
+    overlay = {
+      chat: <Chat {...props} />,
+      create: <CreateMedia {...props} />,
+      paywall: <Paywall {...props} />,
+      projects: <Projects {...props} />,
+      reminders: <Reminders {...props} />,
+      earn: <Earn {...props} />,
+      dialogs: <Dialogs {...props} />,
+    }[top.name]
   }
 
   return (
-    <div className="app">
-      <main className="page">
-        {tab === 'home' && <Home me={me} onMe={setMe} openChat={openChat} goto={setTab} />}
-        {tab === 'studio' && <Studio me={me} refreshMe={refresh} />}
-        {tab === 'projects' && <Projects me={me} refreshMe={refresh} openChat={openChat} />}
-        {tab === 'profile' && <Profile me={me} onMe={setMe} refreshMe={refresh} />}
-      </main>
-      <nav className="tabbar">
-        {TABS.map((t) => (
-          <button key={t.key} className={tab === t.key ? 'active' : ''} onClick={() => setTab(t.key)}>
-            <span className="tab-icon">{t.icon}</span>
-            <span>{t.label}</span>
-          </button>
-        ))}
-      </nav>
-    </div>
+    <>
+      <div className="app" style={{ display: overlay ? 'none' : undefined }}>
+        {tab === 'agent' && <Agent {...nav} />}
+        {tab === 'explore' && <Explore {...nav} />}
+        {tab === 'imagine' && <Imagine {...nav} />}
+        {tab === 'settings' && <Settings {...nav} />}
+        <nav className="tabbar">
+          {TABS.map((t) => (
+            <button key={t.key} className={tab === t.key ? 'active' : ''} onClick={() => { setTab(t.key); window.scrollTo(0, 0) }}>
+              <TabIcon name={t.key} />
+              <span>{t.label}</span>
+            </button>
+          ))}
+        </nav>
+      </div>
+      {overlay}
+      {modelSheet && <ModelSheet {...nav} onClose={() => setModelSheet(false)} />}
+    </>
   )
 }
